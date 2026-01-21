@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light">
+    <a class="navbar-brand" href="index.html">Movie Portal</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+    <ul class="navbar-nav mr-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="watchlist.html">Watchlist</a></li>
+        <li class="nat-item"><a class="nav-link" href="admin.html">Admin</a></li>
+        <li class="nav-item"><a class="nav-link" href="forum.html">Forum</a></li>
+        <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+        <li class="nav-item"><a class="nav-link" href="compare.html">Compare</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+    </ul>
+    <input type="text" id="searchInput" placeholder="Search for a movie or show..." class="form-control w-25 d-inline-block mr-2">
+    <button id="themeToggle" class="btn btn-outline-dark mr-2"><i class="fas fa-moon mr-1"></i>Dark Mode</button>
+    <a id="loginLink" class="btn btn-outline-primary mr-2" href="login.html">Login</a>
+    <a id="registerLink" class="btn btn-outline-primary mr-2" href="register.html">Register</a>
+    <a id="subscriptionLink" class="btn btn-outline-success mr-2" href="subscription.html">Subscribe</a>
+    <a id="logoutLink" class="btn btn-outline-danger" href="#" onclick="logout()">Logout</a>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <h2>Admin Panel</h2>
+    <h3>Add New Movie/TV Show</h3>
+    <div class="card mb-4">
+    <div class="card-body">
+        <div class="form-group">
+        <label for="title">Title:</label>
+        <input type="text" class="form-control" id="title">
+        </div>
+        <div class="form-group">
+        <label for="type">Type:</label>
+        <select class="form-control" id="type">
+            <option value="Movie">Movie</option>
+            <option value="TV Show">TV Show</option>
+        </select>
+        </div>
+        <div class="form-group">
+        <label for="genre">Genre:</label>
+        <input type="text" class="form-control" id="genre">
+        </div>
+        <div class="form-group">
+        <label for="rating">Rating (1-10):</label>
+        <input type="number" class="form-control" id="rating" min="1" max="10">
+        </div>
+        <div class="form-group">
+        <label for="releaseYear">Release Year:</label>
+        <input type="number" class="form-control" id="releaseYear">
+        </div>
+        <div class="form-group">
+        <label for="image">Image URL:</label>
+        <input type="text" class="form-control" id="image">
+        </div>
+        <div class="form-group">
+        <label for="description">Description:</label>
+        <textarea class="form-control" id="description" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+        <label for="cast">Cast:</label>
+        <input type="text" class="form-control" id="cast">
+        </div>
+        <div class="form-group">
+        <label for="trailer">Trailer URL:</label>
+        <input type="text" class="form-control" id="trailer">
+        </div>
+        <button class="btn btn-primary" onclick="addMovie()">Add Movie/TV Show</button>
+    </div>
+    </div>
+
+    <h3>Manage Movies/TV Shows</h3>
+    <div class="row" id="movieList">
+    <!-- Movies will be dynamically added here -->
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="scripts.js"></script>
+<script>
+    function addMovie() {
+    const title = document.getElementById('title');
+    const type = document.getElementById('type');
+    const genre = document.getElementById('genre');
+    const rating = document.getElementById('rating');
+    const releaseYear = document.getElementById('releaseYear');
+    const image = document.getElementById('image');
+    const description = document.getElementById('description');
+    const cast = document.getElementById('cast');
+    const trailer = document.getElementById('trailer');
+
+    if (!validateField(title, 'Please enter the title!') ||
+        !validateField(genre, 'Please enter the genre!') ||
+        !validateRating(rating) ||
+        !validateField(releaseYear, 'Please enter the release year!') ||
+        !validateField(image, 'Please enter the image URL!') ||
+        !validateField(description, 'Please enter the description!') ||
+        !validateField(cast, 'Please enter the cast!') ||
+        !validateField(trailer, 'Please enter the trailer URL!')) {
+        return;
+    }
+
+    const newMovie = {
+        id: movies.length + 1,
+        title: title.value,
+        type: type.value,
+        genre: genre.value,
+        rating: parseFloat(rating.value),
+        releaseYear: parseInt(releaseYear.value),
+        image: image.value,
+        description: description.value,
+        cast: cast.value,
+        trailer: trailer.value
+    };
+
+    movies.push(newMovie);
+    saveMovies();
+    alert('Movie/TV Show added successfully!');
+    displayMovies();
+
+    title.value = '';
+    type.value = 'Movie';
+    genre.value = '';
+    rating.value = '';
+    releaseYear.value = '';
+    image.value = '';
+    description.value = '';
+    cast.value = '';
+    trailer.value = '';
+    }
+
+    function displayMovies() {
+    const movieList = document.getElementById('movieList');
+    movieList.innerHTML = '';
+    movies.forEach(movie => {
+        const movieCard = `
+        <div class="col-md-4 mb-4">
+            <div class="card">
+            <img src="${movie.image}" class="card-img-top" alt="${movie.title}">
+            <div class="card-body">
+                <h5 class="card-title">${movie.title}</h5>
+                <p class="card-text">Type: ${movie.type}</p>
+                <p class="card-text">Genre: ${movie.genre}</p>
+                <p class="card-text">Rating: ${movie.rating}</p>
+                <button class="btn btn-danger" onclick="deleteMovie(${movie.id})">Delete</button>
+            </div>
+            </div>
+        </div>
+        `;
+        movieList.innerHTML += movieCard;
+    });
+    }
+
+    function deleteMovie(movieId) {
+    movies = movies.filter(movie => movie.id !== movieId);
+    saveMovies();
+
+      // Remove the movie from all user watchlists
+    let userWatchlists = JSON.parse(localStorage.getItem('userWatchlists')) || {};
+    for (let user in userWatchlists) {
+        userWatchlists[user] = userWatchlists[user].filter(movie => movie.id !== movieId);
+    }
+    localStorage.setItem('userWatchlists', JSON.stringify(userWatchlists));
+
+      // Remove any reviews for this movie
+    let reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+    reviews = reviews.filter(review => review.movieId !== movieId);
+    localStorage.setItem('reviews', JSON.stringify(reviews));
+
+    displayMovies();
+    alert('Movie/TV Show deleted successfully!');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+    const loggedInUser = localStorage.getItem('loggedInUser');
+    if (!loggedInUser) {
+        alert('Please log in to access the admin panel!');
+        window.location.href = 'login.html';
+        return;
+    }
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    const user = users.find(u => u.email === loggedInUser);
+    if (!user || !user.isAdmin) {
+        alert('You do not have permission to access the admin panel!');
+        window.location.href = 'index.html';
+        return;
+    }
+    displayMovies();
+    });
+</script>
+</body>
+</html>

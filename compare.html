@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compare Movies/TV Shows</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light">
+    <a class="navbar-brand" href="index.html">Movie Portal</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+    <ul class="navbar-nav mr-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="watchlist.html">Watchlist</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin.html">Admin</a></li>
+        <li class="nav-item"><a class="nav-link" href="forum.html">Forum</a></li>
+        <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+        <li class="nav-item"><a class="nav-link" href="compare.html">Compare</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+    </ul>
+    <input type="text" id="searchInput" placeholder="Search for a movie or show..." class="form-control w-25 d-inline-block mr-2">
+    <button id="themeToggle" class="btn btn-outline-dark mr-2"><i class="fas fa-moon mr-1"></i>Dark Mode</button>
+    <a id="loginLink" class="btn btn-outline-primary mr-2" href="login.html">Login</a>
+    <a id="registerLink" class="btn btn-outline-primary mr-2" href="register.html">Register</a>
+    <a id="subscriptionLink" class="btn btn-outline-success mr-2" href="subscription.html">Subscribe</a>
+    <a id="logoutLink" class="btn btn-outline-danger" href="#" onclick="logout()">Logout</a>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <h2>Compare Movies/TV Shows</h2>
+    <div class="row mb-4">
+    <div class="col-md-6">
+        <select id="compareMovie1" class="form-control">
+        <option value="">Select First Movie/TV Show</option>
+        </select>
+    </div>
+    <div class="col-md-6">
+        <select id="compareMovie2" class="form-control">
+        <option value="">Select Second Movie/TV Show</option>
+        </select>
+    </div>
+    </div>
+    <button class="btn btn-primary mb-4" onclick="compareMovies()">Compare</button>
+
+    <div class="row" id="comparisonResult">
+    <!-- Comparison result will be dynamically added here -->
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="scripts.js"></script>
+<script>
+    function populateComparisonOptions() {
+    const compareMovie1 = document.getElementById('compareMovie1');
+    const compareMovie2 = document.getElementById('compareMovie2');
+
+    movies.forEach(movie => {
+        const option1 = document.createElement('option');
+        option1.value = movie.id;
+        option1.textContent = movie.title;
+        compareMovie1.appendChild(option1);
+
+        const option2 = document.createElement('option');
+        option2.value = movie.id;
+        option2.textContent = movie.title;
+        compareMovie2.appendChild(option2);
+    });
+    }
+
+    function compareMovies() {
+    const compareMovie1 = document.getElementById('compareMovie1').value;
+    const compareMovie2 = document.getElementById('compareMovie2').value;
+    const comparisonResult = document.getElementById('comparisonResult');
+
+    if (!compareMovie1 || !compareMovie2) {
+        alert('Please select two movies or TV shows to compare!');
+        return;
+    }
+
+    if (compareMovie1 === compareMovie2) {
+        alert('Please select two different movies or TV shows!');
+        return;
+    }
+
+    const movie1 = movies.find(m => m.id === parseInt(compareMovie1));
+    const movie2 = movies.find(m => m.id === parseInt(compareMovie2));
+
+    comparisonResult.innerHTML = `
+        <div class="col-md-6">
+        <div class="card">
+            <img src="${movie1.image}" class="card-img-top" alt="${movie1.title}">
+            <div class="card-body">
+            <h5 class="card-title">${movie1.title}</h5>
+            <p class="card-text">Type: ${movie1.type}</p>
+            <p class="card-text">Genre: ${movie1.genre}</p>
+            <p class="card-text">Rating: ${movie1.rating}</p>
+            <p class="card-text">Release Year: ${movie1.releaseYear}</p>
+            <p class="card-text">Description: ${movie1.description}</p>
+            </div>
+        </div>
+        </div>
+        <div class="col-md-6">
+        <div class="card">
+            <img src="${movie2.image}" class="card-img-top" alt="${movie2.title}">
+            <div class="card-body">
+            <h5 class="card-title">${movie2.title}</h5>
+            <p class="card-text">Type: ${movie2.type}</p>
+            <p class="card-text">Genre: ${movie2.genre}</p>
+            <p class="card-text">Rating: ${movie2.rating}</p>
+            <p class="card-text">Release Year: ${movie2.releaseYear}</p>
+            <p class="card-text">Description: ${movie2.description}</p>
+            </div>
+        </div>
+        </div>
+    `;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+    populateComparisonOptions();
+    });
+</script>
+</body>
+</html>

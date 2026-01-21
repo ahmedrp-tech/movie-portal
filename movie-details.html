@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Details</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light">
+    <a class="navbar-brand" href="index.html">Movie Portal</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+    <ul class="navbar-nav mr-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="watchlist.html">Watchlist</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin.html">Admin</a></li>
+        <li class="nav-item"><a class="nav-link" href="forum.html">Forum</a></li>
+        <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+        <li class="nav-item"><a class="nav-link" href="compare.html">Compare</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+    </ul>
+    <input type="text" id="searchInput" placeholder="Search for a movie or show..." class="form-control w-25 d-inline-block mr-2">
+    <button id="themeToggle" class="btn btn-outline-dark mr-2"><i class="fas fa-moon mr-1"></i>Dark Mode</button>
+    <a id="loginLink" class="btn btn-outline-primary mr-2" href="login.html">Login</a>
+    <a id="registerLink" class="btn btn-outline-primary mr-2" href="register.html">Register</a>
+    <a id="subscriptionLink" class="btn btn-outline-success mr-2" href="subscription.html">Subscribe</a>
+    <a id="logoutLink" class="btn btn-outline-danger" href="#" onclick="logout()">Logout</a>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="row">
+    <div class="col-md-4">
+        <img id="movieImage" class="img-fluid rounded" alt="Movie Image">
+    </div>
+    <div class="col-md-8">
+        <h2 id="movieTitle" class="mb-3"></h2>
+        <p class="mb-2"><strong>Type:</strong> <span id="movieType"></span></p>
+        <p class="mb-2"><strong>Genre:</strong> <span id="movieGenre"></span></p>
+        <p class="mb-2"><strong>Average Rating:</strong> <span id="movieRating"></span></p>
+        <p class="mb-2"><strong>Release Year:</strong> <span id="movieYear"></span></p>
+        <p class="mb-2"><strong>Description:</strong> <span id="movieDescription"></span></p>
+        <p class="mb-2"><strong>Cast:</strong> <span id="movieCast"></span></p>
+        <p class="mb-2"><strong>Trailer:</strong> <a id="movieTrailer" href="#" target="_blank">Watch Trailer</a></p>
+        <button id="addToWatchlist" class="btn btn-primary mt-2">Add to Watchlist</button>
+    </div>
+    </div>
+
+    <div class="mt-5">
+    <h3>Watch Trailer</h3>
+    <div class="embed-responsive embed-responsive-16by9">
+        <iframe id="movieTrailerEmbed" class="embed-responsive-item" src="" allowfullscreen></iframe>
+    </div>
+    </div>
+
+    <div class="mt-5">
+    <h3>Add Your Review</h3>
+    <div class="card mb-4">
+        <div class="card-body">
+        <div class="form-group">
+            <label for="userRating">Your Rating (1-10):</label>
+            <input type="number" class="form-control" id="userRating" min="1" max="10">
+        </div>
+        <div class="form-group">
+            <label for="userReview">Your Review:</label>
+            <textarea class="form-control" id="userReview" rows="3"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="addReview()">Submit Review</button>
+        </div>
+    </div>
+
+    <h3>User Reviews</h3>
+    <div id="reviewsList">
+        <!-- Reviews will be dynamically added here -->
+    </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="scripts.js"></script>
+<script>
+    function addReview() {
+    const userRating = document.getElementById('userRating');
+    const userReview = document.getElementById('userReview');
+    const loggedInUser = localStorage.getItem('loggedInUser');
+
+    if (!loggedInUser) {
+        alert('Please log in to submit a review!');
+        window.location.href = 'login.html';
+        return;
+    }
+
+    if (!validateRating(userRating)) {
+        return;
+    }
+
+    if (!validateField(userReview, 'Please enter your review!')) {
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    const user = users.find(u => u.email === loggedInUser);
+    if (!user) {
+        alert('User not found! Please log in again.');
+        localStorage.removeItem('loggedInUser');
+        window.location.href = 'login.html';
+        return;
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const movieId = parseInt(urlParams.get('id'));
+
+    let reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+    const newReview = {
+        movieId: movieId,
+        userEmail: loggedInUser,
+        userName: user.name,
+        rating: parseFloat(userRating.value),
+        review: userReview.value,
+        date: new Date().toISOString()
+    };
+    reviews.push(newReview);
+    localStorage.setItem('reviews', JSON.stringify(reviews));
+
+      // Update the movie's average rating
+    const movieReviews = reviews.filter(r => r.movieId === movieId);
+    const averageRating = movieReviews.reduce((sum, r) => sum + r.rating, 0) / movieReviews.length;
+    const movie = movies.find(m => m.id === movieId);
+    if (movie) {
+        movie.rating = parseFloat(averageRating.toFixed(1));
+        saveMovies();
+    }
+
+    alert('Review submitted successfully!');
+    displayReviews(movieId);
+    displayMovieDetails(movieId);
+
+    userRating.value = '';
+    userReview.value = '';
+    }
+
+    function displayReviews(movieId) {
+    const reviewsList = document.getElementById('reviewsList');
+    const reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+    const movieReviews = reviews.filter(r => r.movieId === movieId);
+
+    reviewsList.innerHTML = '';
+    if (movieReviews.length === 0) {
+        reviewsList.innerHTML = '<p class="text-muted">No reviews yet.</p>';
+        return;
+    }
+
+    movieReviews.forEach(review => {
+        const reviewCard = `
+        <div class="card mb-3">
+            <div class="card-body">
+            <h5 class="card-title">${review.userName}</h5>
+            <p class="card-text"><strong>Rating:</strong> ${review.rating}</p>
+            <p class="card-text">${review.review}</p>
+            <p class="text-muted">Posted on ${new Date(review.date).toLocaleDateString()}</p>
+            </div>
+        </div>
+        `;
+        reviewsList.innerHTML += reviewCard;
+    });
+    }
+
+    function displayMovieDetails(movieId) {
+    const movie = movies.find(m => m.id === movieId);
+    if (movie) {
+        document.getElementById('movieTitle').textContent = movie.title;
+        document.getElementById('movieImage').src = movie.image;
+        document.getElementById('movieType').textContent = movie.type;
+        document.getElementById('movieGenre').textContent = movie.genre;
+        document.getElementById('movieRating').textContent = movie.rating;
+        document.getElementById('movieYear').textContent = movie.releaseYear;
+        document.getElementById('movieDescription').textContent = movie.description;
+        document.getElementById('movieCast').textContent = movie.cast;
+        document.getElementById('movieTrailer').href = movie.trailer;
+
+        // Embed the trailer
+        const trailerId = movie.trailer.split('embed/')[1];
+        document.getElementById('movieTrailerEmbed').src = `https://www.youtube.com/embed/${trailerId}`;
+    } else {
+        document.querySelector('.container').innerHTML = '<p class="text-danger">Movie not found!</p>';
+    }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const movieId = parseInt(urlParams.get('id'));
+
+    displayMovieDetails(movieId);
+    displayReviews(movieId);
+
+    const addToWatchlistBtn = document.getElementById('addToWatchlist');
+    addToWatchlistBtn.addEventListener('click', () => {
+        const movie = movies.find(m => m.id === movieId);
+        let watchlist = getUserWatchlist();
+        if (!watchlist.some(m => m.id === movie.id)) {
+        watchlist.push(movie);
+        saveUserWatchlist(watchlist);
+        alert(`${movie.title} has been added to your watchlist!`);
+        } else {
+        alert(`${movie.title} is already in your watchlist!`);
+        }
+    });
+    });
+</script>
+</body>
+</html>

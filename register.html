@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light">
+    <a class="navbar-brand" href="index.html">Movie Portal</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+    <ul class="navbar-nav mr-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="watchlist.html">Watchlist</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin.html">Admin</a></li>
+        <li class="nav-item"><a class="nav-link" href="forum.html">Forum</a></li>
+        <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+        <li class="nav-item"><a class="nav-link" href="compare.html">Compare</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+    </ul>
+    <input type="text" id="searchInput" placeholder="Search for a movie or show..." class="form-control w-25 d-inline-block mr-2">
+    <button id="themeToggle" class="btn btn-outline-dark mr-2"><i class="fas fa-moon mr-1"></i>Dark Mode</button>
+    <a id="loginLink" class="btn btn-outline-primary mr-2" href="login.html">Login</a>
+    <a id="registerLink" class="btn btn-outline-primary mr-2" href="register.html">Register</a>
+    <a id="subscriptionLink" class="btn btn-outline-success mr-2" href="subscription.html">Subscribe</a>
+    <a id="logoutLink" class="btn btn-outline-danger" href="#" onclick="logout()">Logout</a>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <h2>Register</h2>
+    <div class="card">
+    <div class="card-body">
+        <div class="form-group">
+        <label for="name">Name:</label>
+        <input type="text" class="form-control" id="name">
+        </div>
+        <div class="form-group">
+        <label for="email">Email:</label>
+        <input type="email" class="form-control" id="email">
+        </div>
+        <div class="form-group">
+        <label for="password">Password:</label>
+        <input type="password" class="form-control" id="password">
+        </div>
+        <div class="form-group">
+        <label for="confirmPassword">Confirm Password:</label>
+        <input type="password" class="form-control" id="confirmPassword">
+        </div>
+        <div class="form-group">
+        <label for="isAdmin">Register as Admin:</label>
+        <input type="checkbox" id="isAdmin">
+        </div>
+        <button class="btn btn-primary" onclick="register()">Register</button>
+        <p class="mt-3">Already have an account? <a href="login.html">Login here</a>.</p>
+    </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="scripts.js"></script>
+<script>
+    function register() {
+    const name = document.getElementById('name');
+    const email = document.getElementById('email');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const isAdmin = document.getElementById('isAdmin').checked;
+
+    if (!validateField(name, 'Please enter your name!') ||
+        !validateEmail(email) ||
+        !validatePassword(password)) {
+        return;
+    }
+
+    if (password.value !== confirmPassword.value) {
+        alert('Passwords do not match!');
+        confirmPassword.focus();
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    if (users.some(user => user.email === email.value)) {
+        alert('Email already registered!');
+        email.focus();
+        return;
+    }
+
+    const newUser = {
+        name: name.value,
+        email: email.value,
+        password: password.value,
+        isSubscribed: false,
+        isAdmin: isAdmin
+    };
+    users.push(newUser);
+    localStorage.setItem('users', JSON.stringify(users));
+    alert('Registration successful! Please login.');
+    window.location.href = 'login.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {});
+</script>
+</body>
+</html>

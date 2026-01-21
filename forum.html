@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forum</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light">
+    <a class="navbar-brand" href="index.html">Movie Portal</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+    <ul class="navbar-nav mr-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="watchlist.html">Watchlist</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin.html">Admin</a></li>
+        <li class="nav-item"><a class="nav-link" href="forum.html">Forum</a></li>
+        <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+        <li class="nav-item"><a class="nav-link" href="compare.html">Compare</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+    </ul>
+    <input type="text" id="searchInput" placeholder="Search for a movie or show..." class="form-control w-25 d-inline-block mr-2">
+    <button id="themeToggle" class="btn btn-outline-dark mr-2"><i class="fas fa-moon mr-1"></i>Dark Mode</button>
+    <a id="loginLink" class="btn btn-outline-primary mr-2" href="login.html">Login</a>
+    <a id="registerLink" class="btn btn-outline-primary mr-2" href="register.html">Register</a>
+    <a id="subscriptionLink" class="btn btn-outline-success mr-2" href="subscription.html">Subscribe</a>
+    <a id="logoutLink" class="btn btn-outline-danger" href="#" onclick="logout()">Logout</a>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <h2>Discussion Forum</h2>
+    <div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Start a New Discussion</h5>
+        <div class="form-group">
+        <label for="discussionTitle">Title:</label>
+        <input type="text" class="form-control" id="discussionTitle">
+        </div>
+        <div class="form-group">
+        <label for="discussionContent">Content:</label>
+        <textarea class="form-control" id="discussionContent" rows="3"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="startDiscussion()">Post Discussion</button>
+    </div>
+    </div>
+
+    <h3>Recent Discussions</h3>
+    <div id="discussionList">
+    <!-- Discussions will be dynamically added here -->
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="scripts.js"></script>
+<script>
+    function startDiscussion() {
+    const discussionTitle = document.getElementById('discussionTitle');
+    const discussionContent = document.getElementById('discussionContent');
+    const loggedInUser = localStorage.getItem('loggedInUser');
+
+    if (!loggedInUser) {
+        alert('Please log in to start a discussion!');
+        window.location.href = 'login.html';
+        return;
+    }
+
+    if (!validateField(discussionTitle, 'Please enter a title!') ||
+        !validateField(discussionContent, 'Please enter the content!')) {
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    const user = users.find(u => u.email === loggedInUser);
+
+    let discussions = JSON.parse(localStorage.getItem('discussions')) || [];
+    const newDiscussion = {
+        id: discussions.length + 1,
+        title: discussionTitle.value,
+        content: discussionContent.value,
+        user: user.name,
+        date: new Date().toISOString()
+    };
+    discussions.push(newDiscussion);
+    localStorage.setItem('discussions', JSON.stringify(discussions));
+
+    alert('Discussion posted successfully!');
+    displayDiscussions();
+
+    discussionTitle.value = '';
+    discussionContent.value = '';
+    }
+
+    function displayDiscussions() {
+    const discussionList = document.getElementById('discussionList');
+    const discussions = JSON.parse(localStorage.getItem('discussions')) || [];
+
+    discussionList.innerHTML = '';
+    if (discussions.length === 0) {
+        discussionList.innerHTML = '<p class="text-muted">No discussions yet.</p>';
+        return;
+    }
+
+    discussions.forEach(discussion => {
+        const discussionCard = `
+        <div class="card mb-3">
+            <div class="card-body">
+            <h5 class="card-title">${discussion.title}</h5>
+            <p class="card-text">${discussion.content}</p>
+            <p class="text-muted">Posted by ${discussion.user} on ${new Date(discussion.date).toLocaleDateString()}</p>
+            </div>
+        </div>
+        `;
+        discussionList.innerHTML += discussionCard;
+    });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+    displayDiscussions();
+    });
+</script>
+</body>
+</html>

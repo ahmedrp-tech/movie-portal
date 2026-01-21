@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light">
+    <a class="navbar-brand" href="index.html">Movie Portal</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+    <ul class="navbar-nav mr-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="watchlist.html">Watchlist</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin.html">Admin</a></li>
+        <li class="nav-item"><a class="nav-link" href="forum.html">Forum</a></li>
+        <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+        <li class="nav-item"><a class="nav-link" href="compare.html">Compare</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+    </ul>
+    <input type="text" id="searchInput" placeholder="Search for a movie or show..." class="form-control w-25 d-inline-block mr-2">
+    <button id="themeToggle" class="btn btn-outline-dark mr-2"><i class="fas fa-moon mr-1"></i>Dark Mode</button>
+    <a id="loginLink" class="btn btn-outline-primary mr-2" href="login.html">Login</a>
+    <a id="registerLink" class="btn btn-outline-primary mr-2" href="register.html">Register</a>
+    <a id="subscriptionLink" class="btn btn-outline-success mr-2" href="subscription.html">Subscribe</a>
+    <a id="logoutLink" class="btn btn-outline-danger" href="#" onclick="logout()">Logout</a>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div id="welcomeMessage" class="alert alert-success alert-welcome" style="display: none;">
+    Welcome back, <span id="welcomeUserName"></span>!
+    </div>
+
+    <h2>Explore Movies & TV Shows</h2>
+    <div class="mb-4">
+    <div class="row">
+        <div class="col-md-4">
+        <select id="genreFilter" class="form-control">
+            <option value="">All Genres</option>
+            <option value="Sci-Fi">Sci-Fi</option>
+            <option value="Thriller">Thriller</option>
+            <option value="Drama">Drama</option>
+            <option value="Romance">Romance</option>
+            <option value="Action">Action</option>
+        </select>
+        </div>
+        <div class="col-md-4">
+        <select id="yearFilter" class="form-control">
+            <option value="">All Years</option>
+        </select>
+        </div>
+        <div class="col-md-4">
+        <button id="sortByPopularity" class="btn btn-primary btn-block">Sort by Popularity</button>
+        </div>
+    </div>
+    </div>
+
+    <div class="row" id="movieList">
+    <!-- Movies will be dynamically added here -->
+    </div>
+
+    <div class="mt-5" id="exclusiveContentSection" style="display: none;">
+    <h2>Exclusive Content (Premium Users Only)</h2>
+    <div class="row" id="exclusiveContent">
+        <!-- Exclusive content will be dynamically added here -->
+    </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="scripts.js"></script>
+<script>
+    function displayMovies() {
+    const genreFilter = document.getElementById('genreFilter').value;
+    const yearFilter = document.getElementById('yearFilter').value;
+    const movieList = document.getElementById('movieList');
+    let filteredMovies = movies;
+
+    if (genreFilter) {
+        filteredMovies = filteredMovies.filter(movie => movie.genre === genreFilter);
+    }
+
+    if (yearFilter) {
+        filteredMovies = filteredMovies.filter(movie => movie.releaseYear === parseInt(yearFilter));
+    }
+
+    const searchQuery = document.getElementById('searchInput')?.value.toLowerCase() || '';
+    if (searchQuery) {
+        filteredMovies = filteredMovies.filter(movie =>
+        movie.title.toLowerCase().includes(searchQuery) ||
+        movie.genre.toLowerCase().includes(searchQuery)
+        );
+    }
+
+    movieList.innerHTML = '';
+    filteredMovies.forEach(movie => {
+        const movieCard = `
+        <div class="col-md-4 mb-4">
+            <div class="card">
+            <img src="${movie.image}" class="card-img-top" alt="${movie.title}">
+            <div class="card-body">
+                <h5 class="card-title">${movie.title}</h5>
+                <p class="card-text">Type: ${movie.type}</p>
+                <p class="card-text">Genre: ${movie.genre}</p>
+                <p class="card-text">Rating: ${movie.rating}</p>
+                <a href="movie-details.html?id=${movie.id}" class="btn btn-primary">View Details</a>
+            </div>
+            </div>
+        </div>
+        `;
+        movieList.innerHTML += movieCard;
+    });
+    }
+
+    function displayExclusiveContent() {
+    const exclusiveContentSection = document.getElementById('exclusiveContentSection');
+    const exclusiveContent = document.getElementById('exclusiveContent');
+    const loggedInUser = localStorage.getItem('loggedInUser');
+
+      // Hide the section by default
+    exclusiveContentSection.style.display = 'none';
+
+      // If no user is logged in, don't proceed
+    if (!loggedInUser) {
+        return;
+    }
+
+      // Check if the user is subscribed
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    const user = users.find(u => u.email === loggedInUser);
+    if (!user || !user.isSubscribed) {
+        return; // Don't show if the user is not subscribed
+    }
+
+      // Show the section only for subscribed users
+    exclusiveContentSection.style.display = 'block';
+    const premiumMovies = movies.filter(movie => ['Stranger Things', 'Breaking Bad'].includes(movie.title));
+    exclusiveContent.innerHTML = '';
+    premiumMovies.forEach(movie => {
+        const movieCard = `
+        <div class="col-md-4 mb-4">
+            <div class="card">
+            <img src="${movie.image}" class="card-img-top" alt="${movie.title}">
+            <div class="card-body">
+                <h5 class="card-title">${movie.title}</h5>
+                <p class="card-text">Type: ${movie.type}</p>
+                <p class="card-text">Genre: ${movie.genre}</p>
+                <p class="card-text">Rating: ${movie.rating}</p>
+                <a href="movie-details.html?id=${movie.id}" class="btn btn-primary">View Details</a>
+            </div>
+            </div>
+        </div>
+        `;
+        exclusiveContent.innerHTML += movieCard;
+    });
+    }
+
+    function populateYearFilter() {
+    const yearFilter = document.getElementById('yearFilter');
+    const years = [...new Set(movies.map(movie => movie.releaseYear))].sort((a, b) => b - a);
+    years.forEach(year => {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        yearFilter.appendChild(option);
+    });
+    }
+
+    function showWelcomeMessage() {
+    const loggedInUser = localStorage.getItem('loggedInUser');
+    if (loggedInUser) {
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        const user = users.find(u => u.email === loggedInUser);
+        if (user) {
+        const welcomeMessage = document.getElementById('welcomeMessage');
+        const welcomeUserName = document.getElementById('welcomeUserName');
+        welcomeUserName.textContent = user.name;
+        welcomeMessage.style.display = 'block';
+        }
+    }
+    }
+
+    document.getElementById('genreFilter')?.addEventListener('change', displayMovies);
+    document.getElementById('yearFilter')?.addEventListener('change', displayMovies);
+    document.getElementById('searchInput')?.addEventListener('input', displayMovies);
+    document.getElementById('sortByPopularity')?.addEventListener('click', () => {
+    movies.sort((a, b) => b.rating - a.rating);
+    displayMovies();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+    populateYearFilter();
+    displayMovies();
+    displayExclusiveContent();
+    showWelcomeMessage();
+    });
+</script>
+</body>
+</html>

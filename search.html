@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie & TV Series Portal - Search</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-light">
+<nav class="p-4 flex flex-col sm:flex-row justify-between items-center shadow-md">
+    <h1 class="text-2xl font-bold mb-2 sm:mb-0">Movie Portal</h1>
+    <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
+    <a href="index.html" class="p-2 rounded hover:underline">Home</a>
+    <a href="search.html" class="p-2 rounded hover:underline">Search</a>
+    <a href="login.html" class="p-2 rounded hover:underline">Login</a>
+    <a href="register.html" class="p-2 rounded hover:underline">Register</a>
+    <a href="contact.html" class="p-2 rounded hover:underline">Contact</a>
+    <a href="news.html" class="p-2 rounded hover:underline">News</a>
+    <a href="forum.html" class="p-2 rounded hover:underline">Forum</a>
+    <a href="compare.html" class="p-2 rounded hover:underline">Compare</a>
+    <a href="watchlist.html" class="p-2 rounded hover:underline">Watchlist</a>
+    <a href="subscription.html" class="p-2 rounded hover:underline">Subscription</a>
+    <a href="admin.html" class="p-2 rounded hover:underline">Admin</a>
+    <button id="themeToggle" onclick="toggleTheme()" class="p-2 bg-gray-200 text-black rounded hover:bg-gray-300 transition">Dark Mode</button>
+    </div>
+</nav>
+<main class="container mx-auto p-4">
+    <h2 class="text-3xl font-bold mb-6">Search Movies</h2>
+    <div class="mb-6 flex flex-col sm:flex-row gap-4">
+    <input id="searchInput" type="text" placeholder="Search by title..." class="p-2 rounded flex-grow text-black">
+    <select id="genreFilter" class="p-2 rounded">
+        <option value="">All Genres</option>
+        <option value="Sci-Fi">Sci-Fi</option>
+        <option value="Thriller">Thriller</option>
+        <option value="Drama">Drama</option>
+    </select>
+    <select id="yearFilter" class="p-2 rounded">
+        <option value="">All Years</option>
+        <option value="1994">1994</option>
+        <option value="1999">1999</option>
+        <option value="2010">2010</option>
+    </select>
+    <select id="popularityFilter" class="p-2 rounded">
+        <option value="">Sort by Popularity</option>
+        <option value="asc">Low to High</option>
+        <option value="desc">High to Low</option>
+    </select>
+    <button id="searchBtn" class="p-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">Search</button>
+    </div>
+    <div id="searchResults" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+</main>
+<footer class="bg-gray-800 text-white p-4 text-center mt-8">
+    <p>© 2025 Movie & TV Series Portal. All rights reserved.</p>
+</footer>
+<script src="scripts.js"></script>
+<script>
+    function searchMovies() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    const genre = document.getElementById('genreFilter').value;
+    const year = document.getElementById('yearFilter').value;
+    const popularity = document.getElementById('popularityFilter').value;
+    if (!query && !genre && !year && !popularity) {
+        alert('Please enter a search query or select at least one filter!');
+        return;
+    }
+    let filteredMovies = movies.filter(movie => {
+        const matchesQuery = movie.title.toLowerCase().includes(query);
+        const matchesGenre = genre ? movie.genre === genre : true;
+        const matchesYear = year ? movie.releaseYear === parseInt(year) : true;
+        return matchesQuery && matchesGenre && matchesYear;
+    });
+    if (popularity) {
+        filteredMovies.sort((a, b) => popularity === 'asc' ? a.rating - b.rating : b.rating - a.rating);
+    }
+    const results = document.getElementById('searchResults');
+    results.innerHTML = '';
+    if (filteredMovies.length === 0) {
+        results.innerHTML = '<p class="text-red-500">No movies found!</p>';
+        return;
+    }
+    filteredMovies.forEach(movie => {
+        const card = document.createElement('div');
+        card.className = 'p-4 bg-gray-100 rounded';
+        card.innerHTML = `
+        <img src="${movie.image}" alt="${movie.title}" class="w-full h-48 object-cover rounded mb-4">
+        <h3 class="text-lg font-bold">${movie.title}</h3>
+        <p class="text-sm text-gray-600">${movie.genre} | ${movie.releaseYear}</p>
+        <p class="text-sm">Rating: ${movie.rating}/10</p>
+        <a href="movie-details.html?id=${movie.id}" class="text-blue-600 hover:underline">View Details</a>
+        `;
+        results.appendChild(card);
+    });
+    }
+    document.getElementById('searchBtn').addEventListener('click', searchMovies);
+    document.getElementById('searchInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') searchMovies();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Portal - Contact Us</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      background-color: #1a1a1a;
+      color: #e0e0e0;
+      transition: all 0.3s ease;
+    }
+    body.light-mode {
+      background-color: #f8f9fa;
+      color: #333;
+    }
+    .navbar {
+      background-color: #2c2c2c;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    .navbar.light-mode {
+      background-color: #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .navbar-brand, .nav-link {
+      color: #e0e0e0 !important;
+    }
+    .navbar.light-mode .navbar-brand, .navbar.light-mode .nav-link {
+      color: #333 !important;
+    }
+    .navbar-brand:hover, .nav-link:hover {
+      color: #ffffff !important;
+    }
+    .navbar.light-mode .navbar-brand:hover, .navbar.light-mode .nav-link:hover {
+      color: #007bff !important;
+    }
+    .btn-outline-primary, .btn-outline-success, .btn-outline-danger {
+      color: #e0e0e0 !important;
+      border-color: #e0e0e0 !important;
+    }
+    .btn-outline-primary.light-mode, .btn-outline-success.light-mode, .btn-outline-danger.light-mode {
+      color: #333 !important;
+      border-color: #333 !important;
+    }
+    .btn-outline-primary:hover, .btn-outline-success:hover, .btn-outline-danger:hover {
+      color: #1a1a1a !important;
+      background-color: #e0e0e0 !important;
+    }
+    .btn-outline-primary.light-mode:hover, .btn-outline-success.light-mode:hover, .btn-outline-danger.light-mode:hover {
+      color: #ffffff !important;
+      background-color: #007bff !important;
+    }
+    .card {
+      background-color: #2c2c2c;
+      border: none;
+    }
+    .card.light-mode {
+      background-color: #ffffff;
+      border: 1px solid #ddd;
+    }
+    .card-header {
+      background-color: #343a40;
+      color: #ffffff;
+    }
+    .card-header.light-mode {
+      background-color: #f8f9fa;
+      color: #333;
+    }
+    .form-control {
+      background-color: #3c3c3c;
+      color: #e0e0e0;
+      border: 1px solid #555;
+    }
+    .form-control.light-mode {
+      background-color: #ffffff;
+      color: #333;
+      border: 1px solid #ccc;
+    }
+    .form-control:focus {
+      background-color: #3c3c3c;
+      color: #e0e0e0;
+      border-color: #007bff;
+      box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+    }
+    .form-control.light-mode:focus {
+      background-color: #ffffff;
+      color: #333;
+      border-color: #007bff;
+      box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+    }
+    .alert-success {
+      background-color: #28a745;
+      color: #ffffff;
+    }
+    .alert-danger {
+      background-color: #dc3545;
+      color: #ffffff;
+    }
+    #welcomeAlert {
+      border-radius: 5px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg">
+    <a class="navbar-brand" href="index.html">Movie Portal</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mr-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="watchlist.html">Watchlist</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin.html">Admin</a></li>
+        <li class="nav-item"><a class="nav-link" href="forum.html">Forum</a></li>
+        <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+        <li class="nav-item"><a class="nav-link" href="compare.html">Compare</a></li>
+        <li class="nav-item active"><a class="nav-link" href="contact.html">Contact</a></li>
+      </ul>
+      <div class="d-flex align-items-center">
+        <input type="text" id="searchInput" placeholder="Search for a movie or show..." class="form-control mr-2" style="max-width: 200px;">
+        <button id="themeToggle" class="btn btn-outline-light mr-2" onclick="toggleTheme()"><i class="fas fa-sun mr-1"></i> Light Mode</button>
+        <span class="navbar-text mr-2" id="welcomeMessage" style="display: none;"></span>
+        <a id="loginLink" class="btn btn-outline-primary mr-2" href="login.html">Login</a>
+        <a id="registerLink" class="btn btn-outline-primary mr-2" href="register.html">Register</a>
+        <a id="subscriptionLink" class="btn btn-outline-success mr-2" href="subscription.html">Subscribe</a>
+        <a id="logoutLink" class="btn btn-outline-danger" href="#" onclick="logout()">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-5">
+    <div class="alert alert-success" id="welcomeAlert" style="display: none;"></div>
+    <div class="row">
+      <div class="col-md-8">
+        <div class="card">
+          <div class="card-header">
+            <h2><i class="fas fa-envelope"></i> Contact Us</h2>
+          </div>
+          <div class="card-body">
+            <div id="contactAlert" class="alert" style="display: none;"></div>
+            <form id="contactForm">
+              <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" class="form-control" id="name" placeholder="Enter your name" required>
+              </div>
+              <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" class="form-control" id="email" placeholder="Enter your email" required>
+              </div>
+              <div class="form-group">
+                <label for="message">Message</label>
+                <textarea class="form-control" id="message" rows="5" placeholder="Enter your message" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Send Message</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card">
+          <div class="card-header">
+            <h4>Contact Information</h4>
+          </div>
+          <div class="card-body">
+            <p><i class="fas fa-phone-alt text-primary"></i> Phone: +1 234 567 890</p>
+            <p><i class="fas fa-envelope text-primary"></i> Email: support@movieportal.com</p>
+            <p><i class="fas fa-map-marker-alt text-primary"></i> Address: 123 Cinema St, Movie City, USA</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Messages Section -->
+    <div class="row mt-5">
+      <div class="col-12">
+        <div id="adminAccessMessage" class="alert alert-danger" style="display: none;">
+          You must be an admin to view messages. <a href="login.html" class="alert-link">Login as Admin</a>.
+        </div>
+        <div id="messagesContent" class="card" style="display: none;">
+          <div class="card-header">
+            <h4>Received Messages</h4>
+          </div>
+          <div class="card-body">
+            <div id="contactMessages">
+              <!-- Messages will be dynamically added here -->
+            </div>
+            <p class="text-muted" id="noMessages" style="display: none;">No messages received yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+  <script src="scripts.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const contactForm = document.getElementById('contactForm');
+      const welcomeAlert = document.getElementById('welcomeAlert');
+      const welcomeMessage = document.getElementById('welcomeMessage');
+      const loggedInUser = localStorage.getItem('loggedInUser');
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+
+      // Display welcome message
+      if (loggedInUser) {
+        const user = users.find(u => u.email === loggedInUser);
+        if (user && user.name) {
+          welcomeAlert.style.display = 'block';
+          welcomeAlert.textContent = `Welcome back, ${user.name}!`;
+          welcomeMessage.style.display = 'block';
+          welcomeMessage.innerHTML = `Welcome back, <strong>${user.name}</strong>!`;
+        } else {
+          welcomeAlert.style.display = 'none';
+          welcomeMessage.style.display = 'none';
+        }
+      } else {
+        welcomeAlert.style.display = 'none';
+        welcomeMessage.style.display = 'none';
+      }
+
+      // Initialize theme
+      const savedTheme = localStorage.getItem('theme') || 'dark';
+      if (savedTheme === 'light') {
+        document.body.classList.add('light-mode');
+        document.querySelectorAll('.navbar, .card').forEach(el => el.classList.add('light-mode'));
+        document.querySelectorAll('.btn-outline-primary, .btn-outline-success, .btn-outline-danger').forEach(el => el.classList.add('light-mode'));
+        document.querySelector('#themeToggle i').classList.remove('fa-sun');
+        document.querySelector('#themeToggle i').classList.add('fa-moon');
+        document.querySelector('#themeToggle').textContent = ' Dark Mode';
+      }
+
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendMessage();
+      });
+
+      displayMessages();
+    });
+
+    function toggleTheme() {
+      document.body.classList.toggle('light-mode');
+      document.querySelectorAll('.navbar, .card').forEach(el => el.classList.toggle('light-mode'));
+      document.querySelectorAll('.btn-outline-primary, .btn-outline-success, .btn-outline-danger').forEach(el => el.classList.toggle('light-mode'));
+      const themeIcon = document.querySelector('#themeToggle i');
+      const themeText = document.querySelector('#themeToggle');
+      if (document.body.classList.contains('light-mode')) {
+        themeIcon.classList.remove('fa-sun');
+        themeIcon.classList.add('fa-moon');
+        themeText.textContent = ' Dark Mode';
+        localStorage.setItem('theme', 'light');
+      } else {
+        themeIcon.classList.remove('fa-moon');
+        themeIcon.classList.add('fa-sun');
+        themeText.textContent = ' Light Mode';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    function validateInput(field, errorMessage) {
+      const value = field.value.trim();
+      console.log(`Validating field: ${field.id}, Value: "${value}"`); // Debugging
+      if (!value) {
+        showAlert(errorMessage, 'danger');
+        field.focus();
+        return false;
+      }
+      return true;
+    }
+
+    function validateEmail(emailField) {
+      const value = emailField.value.trim();
+      console.log(`Validating email: ${value}`); // Debugging
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!value) {
+        showAlert('Please enter your email!', 'danger');
+        emailField.focus();
+        return false;
+      }
+      if (!emailRegex.test(value)) {
+        showAlert('Please enter a valid email address!', 'danger');
+        emailField.focus();
+        return false;
+      }
+      return true;
+    }
+
+    function showAlert(message, type) {
+      const contactAlert = document.getElementById('contactAlert');
+      contactAlert.className = `alert alert-${type} alert-dismissible fade show`;
+      contactAlert.innerHTML = `${message} <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>`;
+      contactAlert.style.display = 'block';
+      setTimeout(() => {
+        contactAlert.style.display = 'none';
+      }, 5000);
+    }
+
+    function sendMessage() {
+      const name = document.getElementById('name');
+      const email = document.getElementById('email');
+      const message = document.getElementById('message');
+
+      if (!validateInput(name, 'Name is required!') ||
+          !validateEmail(email) ||
+          !validateInput(message, 'Message is required!')) {
+        return;
+      }
+
+      const contactMessage = {
+        id: Date.now(),
+        name: name.value.trim(),
+        email: email.value.trim(),
+        message: message.value.trim(),
+        timestamp: new Date().toISOString()
+      };
+
+      let messages = JSON.parse(localStorage.getItem('contactMessages')) || [];
+      messages.push(contactMessage);
+      localStorage.setItem('contactMessages', JSON.stringify(messages));
+
+      showAlert('Message sent successfully!', 'success');
+      document.getElementById('contactForm').reset();
+      displayMessages(); // Ensure display updates immediately
+    }
+
+    function displayMessages() {
+      const loggedInUser = localStorage.getItem('loggedInUser');
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      const user = users.find(u => u.email === loggedInUser);
+      const isAdmin = user && user.isAdmin === true;
+
+      const adminAccessMessage = document.getElementById('adminAccessMessage');
+      const messagesContent = document.getElementById('messagesContent');
+      const contactMessages = document.getElementById('contactMessages');
+      const noMessages = document.getElementById('noMessages');
+
+      if (isAdmin) {
+        adminAccessMessage.style.display = 'none';
+        messagesContent.style.display = 'block';
+
+        let messages;
+        try {
+          messages = JSON.parse(localStorage.getItem('contactMessages')) || [];
+          console.log('Messages loaded:', messages); // Debugging
+        } catch (e) {
+          messages = [];
+          console.error('Error parsing contactMessages:', e);
+        }
+
+        if (messages.length === 0) {
+          noMessages.style.display = 'block';
+          contactMessages.innerHTML = '';
+          return;
+        }
+
+        noMessages.style.display = 'none';
+        contactMessages.innerHTML = '';
+        messages.sort((a, b) => b.id - a.id).forEach(m => {
+          const messageCard = `
+            <div class="card mb-3">
+              <div class="card-header text-muted small">
+                ${new Date(m.timestamp).toLocaleString()}
+              </div>
+              <div class="card-body">
+                <h5 class="card-title">${m.name}</h5>
+                <p class="card-text"><strong>Email:</strong> ${m.email}</p>
+                <p class="card-text">${m.message}</p>
+                <button class="btn btn-danger btn-sm float-right" onclick="deleteMessage(${m.id})">Delete</button>
+              </div>
+            </div>
+          `;
+          contactMessages.innerHTML += messageCard;
+        });
+      } else {
+        adminAccessMessage.style.display = 'block';
+        messagesContent.style.display = 'none';
+      }
+    }
+
+    function deleteMessage(id) {
+      let messages;
+      try {
+        messages = JSON.parse(localStorage.getItem('contactMessages')) || [];
+        console.log('Deleting message with id:', id); // Debugging
+        console.log('Before filter:', messages);
+        messages = messages.filter(m => m.id !== id);
+        console.log('After filter:', messages);
+        if (messages.length === 0) {
+          localStorage.removeItem('contactMessages'); // Clear if empty
+        } else {
+          localStorage.setItem('contactMessages', JSON.stringify(messages));
+        }
+      } catch (e) {
+        console.error('Error deleting message:', e);
+      }
+      displayMessages();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscription</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light">
+    <a class="navbar-brand" href="index.html">Movie Portal</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+    <ul class="navbar-nav mr-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="watchlist.html">Watchlist</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin.html">Admin</a></li>
+        <li class="nav-item"><a class="nav-link" href="forum.html">Forum</a></li>
+        <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+        <li class="nav-item"><a class="nav-link" href="compare.html">Compare</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+    </ul>
+    <input type="text" id="searchInput" placeholder="Search for a movie or show..." class="form-control w-25 d-inline-block mr-2">
+    <button id="themeToggle" class="btn btn-outline-dark mr-2"><i class="fas fa-moon mr-1"></i>Dark Mode</button>
+    <a id="loginLink" class="btn btn-outline-primary mr-2" href="login.html">Login</a>
+    <a id="registerLink" class="btn btn-outline-primary mr-2" href="register.html">Register</a>
+    <a id="subscriptionLink" class="btn btn-outline-success mr-2" href="subscription.html">Subscribe</a>
+    <a id="logoutLink" class="btn btn-outline-danger" href="#" onclick="logout()">Logout</a>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <h2>Premium Subscription</h2>
+    <div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Unlock Exclusive Content</h5>
+        <p class="card-text">Subscribe to our Premium plan to access exclusive movies and TV shows, including special content like "Stranger Things".</p>
+        <div id="subscriptionStatus">
+        <!-- Subscription status will be dynamically updated here -->
+        </div>
+        <button id="subscribeBtn" class="btn btn-primary" onclick="subscribe()">Subscribe Now</button>
+    </div>
+    </div>
+
+    <div class="mt-5">
+    <h3>Exclusive TV Show (Premium Users Only)</h3>
+    <div class="row" id="exclusiveTvShow">
+        <!-- Exclusive TV show will be dynamically added here -->
+    </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="scripts.js"></script>
+<script>
+    function subscribe() {
+    const loggedInUser = localStorage.getItem('loggedInUser');
+    if (!loggedInUser) {
+        alert('Please log in to subscribe!');
+        window.location.href = 'login.html';
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    const user = users.find(u => u.email === loggedInUser);
+    if (user.isSubscribed) {
+        alert('You are already subscribed to Premium!');
+        return;
+    }
+
+      // Show the subscription details
+    alert(
+        'Great news! The Premium Subscription is completely FREE!\n\n' +
+        'What you’ll get:\n' +
+        '- Access to exclusive TV shows like "Stranger Things" and "Breaking Bad" on the homepage.\n' +
+        '- Priority access to new releases and special content.\n' +
+        '- Ad-free experience while browsing.\n\n' +
+        'Enjoy your Premium membership!'
+    );
+
+      // Update the user's subscription status
+    user.isSubscribed = true;
+    localStorage.setItem('users', JSON.stringify(users));
+    updateSubscriptionStatus();
+    displayExclusiveTvShow();
+    }
+
+    function displayExclusiveTvShow() {
+    const exclusiveTvShowDiv = document.getElementById('exclusiveTvShow');
+    const loggedInUser = localStorage.getItem('loggedInUser');
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    const user = users.find(u => u.email === loggedInUser);
+
+    if (!loggedInUser || !user || !user.isSubscribed) {
+        exclusiveTvShowDiv.innerHTML = '<p class="text-muted">Please subscribe to access this exclusive TV show.</p>';
+        return;
+    }
+
+    const tvShow = movies.find(movie => movie.title === 'Stranger Things');
+    if (tvShow) {
+        const tvShowCard = `
+        <div class="col-md-4 mb-4">
+            <div class="card">
+            <img src="${tvShow.image}" class="card-img-top" alt="${tvShow.title}">
+            <div class="card-body">
+                <h5 class="card-title">${tvShow.title}</h5>
+                <p class="card-text">Type: ${tvShow.type}</p>
+                <p class="card-text">Genre: ${tvShow.genre}</p>
+                <p class="card-text">Rating: ${tvShow.rating}</p>
+                <a href="movie-details.html?id=${tvShow.id}" class="btn btn-primary">View Details</a>
+            </div>
+            </div>
+        </div>
+        `;
+        exclusiveTvShowDiv.innerHTML = tvShowCard;
+    }
+    }
+
+    function updateSubscriptionStatus() {
+    const loggedInUser = localStorage.getItem('loggedInUser');
+    const subscriptionStatus = document.getElementById('subscriptionStatus');
+    const subscribeBtn = document.getElementById('subscribeBtn');
+
+    if (!loggedInUser) {
+        subscriptionStatus.innerHTML = '<p class="text-muted">Please log in to subscribe.</p>';
+        subscribeBtn.style.display = 'block';
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    const user = users.find(u => u.email === loggedInUser);
+
+    if (user.isSubscribed) {
+        subscriptionStatus.innerHTML = '<p class="text-success">You are already subscribed to Premium!</p>';
+        subscribeBtn.style.display = 'none';
+    } else {
+        subscriptionStatus.innerHTML = '<p class="text-warning">You are not subscribed yet.</p>';
+        subscribeBtn.style.display = 'block';
+    }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+    updateSubscriptionStatus();
+    displayExclusiveTvShow();
+    });
+</script>
+</body>
+</html>
