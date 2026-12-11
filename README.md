@@ -18,7 +18,7 @@ State lives in the browser's `localStorage`, so the prototype runs from a file p
 | `forum.html` | Discussion threads |
 | `login.html`, `register.html` | Account screens |
 | `contact.html` | Contact form |
-| `admin.html` | Add and edit catalogue entries |
+| `admin.html` | Add catalogue entries |
 
 ## How it works
 
